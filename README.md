@@ -68,7 +68,7 @@ All paths start with `/api`. `manage` routes are for admins.
 | `/uploads` | Photos and private documents |
 | `/analytics` | Dashboard figures for each role |
 | `/assistant` | Bechedaw Assistant |
-| `/contact` | Contact form and newsletter |
+| `/contact` | Contact form |
 
 ## Deploy
 
