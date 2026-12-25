@@ -39,7 +39,7 @@ categoriesRouter.get("/", async (_req, res) => {
   );
 });
 
-categoriesRouter.get("/manage", adminOnly, async (_req, res) => {
+categoriesRouter.get("/manage", ...adminOnly, async (_req, res) => {
   res.json(await collections.categories.aggregate([...withListingCount({}), { $sort: { name: 1 } }]).toArray());
 });
 
@@ -49,14 +49,14 @@ categoriesRouter.get("/:id", async (req, res) => {
   res.json(category);
 });
 
-categoriesRouter.post("/", adminOnly, async (req, res) => {
+categoriesRouter.post("/", ...adminOnly, async (req, res) => {
   const body = categoryBody.parse(req.body);
   await assertNameIsFree(body.name);
   const { insertedId } = await collections.categories.insertOne({ ...body, createdAt: new Date() } as Category);
   res.status(201).json({ _id: insertedId });
 });
 
-categoriesRouter.patch("/:id", adminOnly, async (req, res) => {
+categoriesRouter.patch("/:id", ...adminOnly, async (req, res) => {
   const { id } = idParams.parse(req.params);
   const body = categoryBody.parse(req.body);
   await assertNameIsFree(body.name, id);
@@ -65,7 +65,7 @@ categoriesRouter.patch("/:id", adminOnly, async (req, res) => {
   res.json({ message: "Category updated." });
 });
 
-categoriesRouter.delete("/:id", adminOnly, async (req, res) => {
+categoriesRouter.delete("/:id", ...adminOnly, async (req, res) => {
   const { id } = idParams.parse(req.params);
   // Deleted listings count too: past orders still point at them.
   if (await collections.listings.findOne({ categoryId: id }, { projection: { _id: 1 } })) {

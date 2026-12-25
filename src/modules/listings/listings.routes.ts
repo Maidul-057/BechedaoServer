@@ -21,35 +21,35 @@ listingsRouter.get("/featured", async (_req, res) => {
 });
 
 // Seller
-listingsRouter.get("/mine", sellerOnly, async (req, res) => {
+listingsRouter.get("/mine", ...sellerOnly, async (req, res) => {
   res.json(await service.manageListings(manageQuery.parse(req.query), { sellerId: currentUser(req)._id }));
 });
 
-listingsRouter.get("/mine/:id", sellerOnly, async (req, res) => {
+listingsRouter.get("/mine/:id", ...sellerOnly, async (req, res) => {
   res.json(await service.getOwnListing(currentUser(req), idParams.parse(req.params).id));
 });
 
-listingsRouter.post("/", sellerOnly, requireActiveSeller, async (req, res) => {
+listingsRouter.post("/", ...sellerOnly, requireActiveSeller, async (req, res) => {
   const id = await service.createListing(currentUser(req), listingBody.parse(req.body));
   res.status(201).json({ _id: id });
 });
 
-listingsRouter.patch("/mine/:id", sellerOnly, requireActiveSeller, async (req, res) => {
+listingsRouter.patch("/mine/:id", ...sellerOnly, requireActiveSeller, async (req, res) => {
   const status = await service.updateListing(currentUser(req), idParams.parse(req.params).id, listingBody.parse(req.body));
   res.json({ status });
 });
 
-listingsRouter.delete("/mine/:id", sellerOnly, async (req, res) => {
+listingsRouter.delete("/mine/:id", ...sellerOnly, async (req, res) => {
   await service.deleteListing(idParams.parse(req.params).id, currentUser(req));
   res.json({ message: "Listing deleted." });
 });
 
 // Admin
-listingsRouter.get("/manage", adminOnly, async (req, res) => {
+listingsRouter.get("/manage", ...adminOnly, async (req, res) => {
   res.json(await service.manageListings(manageQuery.parse(req.query)));
 });
 
-listingsRouter.patch("/manage/:id/review", adminOnly, async (req, res) => {
+listingsRouter.patch("/manage/:id/review", ...adminOnly, async (req, res) => {
   const { id } = idParams.parse(req.params);
   const { decision, reason } = z
     .object({ decision: z.enum(["approved", "rejected"]), reason: z.string().trim().max(300).optional() })
@@ -74,7 +74,7 @@ listingsRouter.patch("/manage/:id/review", adminOnly, async (req, res) => {
   res.json({ message: `Listing ${decision}.` });
 });
 
-listingsRouter.patch("/manage/:id/feature", adminOnly, async (req, res) => {
+listingsRouter.patch("/manage/:id/feature", ...adminOnly, async (req, res) => {
   const { isFeatured } = z.object({ isFeatured: z.boolean() }).parse(req.body);
   const { matchedCount } = await collections.listings.updateOne(
     { _id: idParams.parse(req.params).id, deletedAt: null, status: { $in: service.LIVE_STATUSES } },
@@ -84,7 +84,7 @@ listingsRouter.patch("/manage/:id/feature", adminOnly, async (req, res) => {
   res.json({ message: isFeatured ? "Listing featured." : "Listing removed from featured." });
 });
 
-listingsRouter.delete("/manage/:id", adminOnly, async (req, res) => {
+listingsRouter.delete("/manage/:id", ...adminOnly, async (req, res) => {
   const listing = await service.deleteListing(idParams.parse(req.params).id);
   await notify(listing.sellerId, {
     type: "listing",
