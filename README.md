@@ -79,6 +79,8 @@ All paths start with `/api`. `manage` routes are for admins.
 3. Run `npm run seed` once from your computer with the Atlas `MONGODB_URI`.
 4. In Stripe, add a webhook to `<SERVER_URL>/api/payments/webhook` with the events `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`. Then set `STRIPE_WEBHOOK_SECRET` and redeploy.
 
+The Vercel project is connected to this repository, so every push to `main` updates the live API.
+
 ## npm packages
 
 `express`, `mongodb`, `zod`, `jose`, `stripe`, `@google/genai`, `helmet`, `cors`, `express-rate-limit`, `dotenv`. For development: `typescript`, `tsx`, `better-auth` (password hashing in the seed script).
