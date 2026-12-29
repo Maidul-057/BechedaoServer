@@ -2,7 +2,7 @@
 
 The Express and MongoDB API behind Bechedaw.com, a community marketplace for pre-owned goods.
 
-- **Live API:** https://bechedaw-shop-api.vercel.app
+- **Live API:** https://bechedaw-shop-api.onrender.com
 - **Live site:** https://bechedaw-shop.vercel.app
 - **Client repository:** https://github.com/Maidul-057/BechedaoClient
 
@@ -36,6 +36,7 @@ npm run dev
 | `STRIPE_SECRET_KEY` | Stripe test mode key (`sk_test_...`) |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret of the webhook below |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Bechedaw Assistant |
+| `TRUST_PROXY_HOPS` | Proxies in front of the server, so rate limits see the real visitor. `3` on Render |
 | `GEMINI_FALLBACK_MODEL` | Used when the first model is overloaded. Defaults to `gemini-flash-lite-latest` |
 
 | Command | What it does |
@@ -72,14 +73,22 @@ All paths start with `/api`. `manage` routes are for admins.
 | `/assistant` | Bechedaw Assistant |
 | `/contact` | Contact form |
 
-## Deploy
+## Deploy on Render
 
-1. Create a MongoDB Atlas cluster and allow access from anywhere (`0.0.0.0/0`), since Vercel's addresses change.
-2. Import this repository in Vercel and add the variables above, using live URLs.
-3. Run `npm run seed` once from your computer with the Atlas `MONGODB_URI`.
-4. In Stripe, add a webhook to `<SERVER_URL>/api/payments/webhook` with the events `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`. Then set `STRIPE_WEBHOOK_SECRET` and redeploy.
+1. Create a MongoDB Atlas cluster and allow access from anywhere (`0.0.0.0/0`), since Render's free servers share their outgoing addresses.
+2. In Render, create a **Web Service** from this repository. Pick the region closest to the database.
 
-The Vercel project is connected to this repository, so every push to `main` updates the live API.
+   | Setting | Value |
+   | --- | --- |
+   | Build command | `npm ci --include=dev && npm run build` |
+   | Start command | `npm start` |
+   | Health check path | `/` |
+
+3. Add the variables above with live URLs, plus `NODE_ENV=production` and `TRUST_PROXY_HOPS=3`.
+4. Run `npm run seed` once from your computer with the Atlas `MONGODB_URI`.
+5. In Stripe, add a webhook to `<SERVER_URL>/api/payments/webhook` with the events `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`. Then set `STRIPE_WEBHOOK_SECRET` and redeploy.
+
+Free Render servers sleep after 15 minutes without visitors. The next request can take up to a minute.
 
 ## npm packages
 
