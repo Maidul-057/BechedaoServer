@@ -2,7 +2,8 @@
 
 The Express and MongoDB API behind Bechedaw.com, a community marketplace for pre-owned goods.
 
-- **Live API:** _add after deployment_
+- **Live API:** https://bechedaw-shop-api.vercel.app
+- **Live site:** https://bechedaw-shop.vercel.app
 - **Client repository:** https://github.com/Maidul-057/BechedaoClient
 
 ## Features
