@@ -3,7 +3,7 @@
 The Express and MongoDB API behind Bechedaw.com, a community marketplace for pre-owned goods.
 
 - **Live API:** _add after deployment_
-- **Client repository:** _add after pushing_
+- **Client repository:** https://github.com/Maidul-057/BechedaoClient
 
 ## Features
 
