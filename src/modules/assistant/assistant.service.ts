@@ -1,4 +1,4 @@
-import { ApiError, GoogleGenAI, type Content } from "@google/genai";
+import { ApiError, GoogleGenAI, type Content, type GenerateContentConfig } from "@google/genai";
 import { z } from "zod";
 import { collections } from "../../config/db.js";
 import { env } from "../../config/env.js";
@@ -7,9 +7,10 @@ import { CONDITIONS, SORTS } from "../listings/listings.schema.js";
 import { browseListings, type ListingRow } from "../listings/listings.service.js";
 import { searchTool, systemInstruction } from "./assistant.prompt.js";
 
-const gemini = env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: env.GEMINI_API_KEY }) : null;
+// The "-latest" model names exist only in v1beta, and the SDK uses v1 unless told otherwise.
+const gemini = env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: env.GEMINI_API_KEY, httpOptions: { apiVersion: "v1beta" } }) : null;
 const MAX_ROUNDS = 4;
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 20_000;
 
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -68,17 +69,16 @@ export async function chat(messages: ChatMessage[]): Promise<{ reply: string; li
     parts: [{ text: message.text }],
   }));
 
+  const config = {
+    systemInstruction: systemInstruction(categories.map((item) => item.name)),
+    tools: [{ functionDeclarations: [searchTool] }],
+  };
+  // Models still worth trying. One that fails is dropped for the rest of this answer.
+  const models = [...new Set([env.GEMINI_MODEL, env.GEMINI_FALLBACK_MODEL])];
+
   try {
     for (let round = 0; round < MAX_ROUNDS; round++) {
-      const response = await gemini.models.generateContent({
-        model: env.GEMINI_MODEL,
-        contents,
-        config: {
-          systemInstruction: systemInstruction(categories.map((item) => item.name)),
-          tools: [{ functionDeclarations: [searchTool] }],
-          abortSignal: AbortSignal.timeout(TIMEOUT_MS),
-        },
-      });
+      const response = await generate(gemini, models, contents, config);
 
       const calls = response.functionCalls ?? [];
       if (calls.length === 0) {
@@ -109,6 +109,25 @@ export async function chat(messages: ChatMessage[]): Promise<{ reply: string; li
     throw new AppError(502, "The assistant could not answer just now. Please try again.");
   }
   throw new AppError(502, "The assistant could not finish that answer. Try asking in a different way.");
+}
+
+/** Google's models are sometimes overloaded or out of quota, so a second one stands by. */
+async function generate(client: GoogleGenAI, models: string[], contents: Content[], config: GenerateContentConfig) {
+  for (;;) {
+    try {
+      return await client.models.generateContent({
+        model: models[0]!,
+        contents,
+        config: { ...config, abortSignal: AbortSignal.timeout(TIMEOUT_MS) },
+      });
+    } catch (error) {
+      // A rejected request would fail on any model. Only limits, outages and timeouts are worth another try.
+      const isRejected = error instanceof ApiError && error.status < 500 && error.status !== 429;
+      if (isRejected || models.length === 1) throw error;
+      console.warn(`Gemini model ${models[0]} failed, trying ${models[1]}`);
+      models.shift();
+    }
+  }
 }
 
 /**
