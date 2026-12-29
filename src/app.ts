@@ -10,7 +10,7 @@ import { webhookHandler } from "./modules/payments/payments.routes.js";
 
 const app = express();
 
-app.set("trust proxy", 1);
+app.set("trust proxy", env.TRUST_PROXY_HOPS);
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors({ origin: env.CLIENT_URL, maxAge: 86_400 }));
 
