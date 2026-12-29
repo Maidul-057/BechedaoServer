@@ -43,7 +43,7 @@ interface FakeSession {
   metadata: Record<string, string>;
 }
 export const stripeState = { sessions: new Map<string, FakeSession>(), refunds: [] as string[] };
-export const gemini = { replies: [] as object[], requests: [] as { contents: object[] }[] };
+export const gemini = { replies: [] as (object | null)[], requests: [] as { contents: object[] }[] };
 
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {

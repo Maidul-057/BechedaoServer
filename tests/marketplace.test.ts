@@ -79,3 +79,11 @@ test("assistant failures are friendly", async () => {
   assert.match(body.message, /try again/i);
   assert.equal((await ask("x".repeat(501))).status, 400);
 });
+
+test("the assistant moves to the second model when the first is down", async () => {
+  // null makes the stand-in answer with a 500.
+  gemini.replies.push(null, modelSays({ text: "Hello, what are you looking for?" }));
+  const { status, body } = await ask("hello");
+  assert.equal(status, 200);
+  assert.equal(body.reply, "Hello, what are you looking for?");
+});

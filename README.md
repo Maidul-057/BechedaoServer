@@ -35,6 +35,7 @@ npm run dev
 | `STRIPE_SECRET_KEY` | Stripe test mode key (`sk_test_...`) |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret of the webhook below |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Bechedaw Assistant |
+| `GEMINI_FALLBACK_MODEL` | Used when the first model is overloaded. Defaults to `gemini-flash-lite-latest` |
 
 | Command | What it does |
 | --- | --- |

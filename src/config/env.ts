@@ -14,6 +14,8 @@ const schema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default("gemini-flash-latest"),
+  // Used when the first model is overloaded or out of quota.
+  GEMINI_FALLBACK_MODEL: z.string().default("gemini-flash-lite-latest"),
 });
 
 // Treat blank values in .env as "not set".
